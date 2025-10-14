@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Automation Hub - Control Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        [x-cloak] { display: none !important; }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            transition: all 0.2s ease-in-out;
+        }
+        .pulse-green {
+            animation: pulse-green 2s infinite;
+        }
+        @keyframes pulse-green {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen" x-data="automationHub()">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="text-3xl">🤖</div>
+                    <div>
+                        <h1 class="text-2xl font-bold">Automation Hub</h1>
+                        <p class="text-blue-200">Control Center pentru Ecosistemul GitHub</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <div class="text-sm text-blue-200">Status</div>
+                        <div class="flex items-center space-x-1">
+                            <div class="w-2 h-2 bg-green-400 rounded-full pulse-green"></div>
+                            <span class="text-green-200 font-medium">Online</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                <div class="flex items-center">
+                    <div class="p-3 bg-blue-100 rounded-full">
+                        <i class="fas fa-vial text-blue-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-600">Total Teste</p>
+                        <p class="text-2xl font-semibold text-gray-800" x-text="stats.total_tests">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                <div class="flex items-center">
+                    <div class="p-3 bg-green-100 rounded-full">
+                        <i class="fas fa-check-circle text-green-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-600">Rată Success</p>
+                        <p class="text-2xl font-semibold text-gray-800" x-text="stats.success_rate + '%'">0%</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                <div class="flex items-center">
+                    <div class="p-3 bg-purple-100 rounded-full">
+                        <i class="fas fa-code-branch text-purple-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-600">Repository-uri</p>
+                        <p class="text-2xl font-semibold text-gray-800" x-text="stats.repositories_monitored">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                <div class="flex items-center">
+                    <div class="p-3 bg-orange-100 rounded-full">
+                        <i class="fas fa-globe text-orange-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-600">Site-uri Live</p>
+                        <p class="text-2xl font-semibold text-gray-800" x-text="stats.live_sites">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Tabs -->
+        <div class="bg-white rounded-lg shadow-md">
+            <!-- Tab Navigation -->
+            <div class="border-b border-gray-200">
+                <nav class="flex space-x-8 px-6" role="tablist">
+                    <button 
+                        @click="activeTab = 'testing'"
+                        :class="activeTab === 'testing' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap">
+                        <i class="fas fa-vial mr-2"></i>Testing
+                    </button>
+                    <button 
+                        @click="activeTab = 'monitoring'"
+                        :class="activeTab === 'monitoring' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap">
+                        <i class="fas fa-chart-line mr-2"></i>Monitoring
+                    </button>
+                    <button 
+                        @click="activeTab = 'deployment'"
+                        :class="activeTab === 'deployment' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap">
+                        <i class="fas fa-rocket mr-2"></i>Deployment
+                    </button>
+                    <button 
+                        @click="activeTab = 'history'"
+                        :class="activeTab === 'history' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap">
+                        <i class="fas fa-history mr-2"></i>Istoric
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-6">
+                <!-- Testing Tab -->
+                <div x-show="activeTab === 'testing'" x-cloak>
+                    <h2 class="text-xl font-semibold mb-4">Rulare Teste Playwright</h2>
+                    
+                    <form @submit.prevent="runTest()" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Repository</label>
+                                <select x-model="testForm.repository" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Selectează repository</option>
+                                    <template x-for="(repo, name) in repositories" :key="name">
+                                        <option :value="repo.url" x-text="name"></option>
+                                    </template>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Browser</label>
+                                <select x-model="testForm.browser" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="chromium">Chrome</option>
+                                    <option value="firefox">Firefox</option>
+                                    <option value="webkit">Safari</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Tip Test</label>
+                                <select x-model="testForm.test_type" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="playwright">Playwright E2E</option>
+                                    <option value="unit">Unit Tests</option>
+                                    <option value="integration">Integration Tests</option>
+                                </select>
+                            </div>
+                            
+                            <div class="flex items-center">
+                                <label class="flex items-center">
+                                    <input type="checkbox" x-model="testForm.headless" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200">
+                                    <span class="ml-2 text-sm text-gray-700">Headless Mode</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button 
+                            type="submit" 
+                            :disabled="!testForm.repository || isRunningTest"
+                            :class="isRunningTest ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'"
+                            class="w-full text-white py-2 px-4 rounded-md font-medium transition duration-200">
+                            <span x-show="!isRunningTest">
+                                <i class="fas fa-play mr-2"></i>Rulează Teste
+                            </span>
+                            <span x-show="isRunningTest">
+                                <i class="fas fa-spinner fa-spin mr-2"></i>Se rulează...
+                            </span>
+                        </button>
+                    </form>
+                    
+                    <!-- Current Test Status -->
+                    <div x-show="currentTest" x-cloak class="mt-6 p-4 bg-blue-50 rounded-lg">
+                        <h3 class="font-medium text-blue-900 mb-2">Test în Derulare</h3>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-blue-700">ID:</span>
+                                <span class="font-mono text-blue-900" x-text="currentTest.test_id"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-blue-700">Status:</span>
+                                <span class="font-medium" :class="getStatusColor(currentTest.status)" x-text="currentTest.status"></span>
+                            </div>
+                        </div>
+                        <button @click="refreshTestStatus()" class="mt-2 text-blue-600 hover:text-blue-800 text-sm">
+                            <i class="fas fa-refresh mr-1"></i>Refresh Status
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Monitoring Tab -->
+                <div x-show="activeTab === 'monitoring'" x-cloak>
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">Monitorizare Site-uri Live</h2>
+                        <button @click="refreshSites()" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-200">
+                            <i class="fas fa-sync-alt mr-2"></i>Refresh
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <template x-for="site in liveSites" :key="site.name">
+                            <div class="border border-gray-200 rounded-lg p-4 card-hover">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-medium" x-text="site.name"></h3>
+                                    <div 
+                                        :class="site.status === 'online' ? 'bg-green-100 text-green-800' : site.status === 'issues' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'"
+                                        class="px-2 py-1 rounded-full text-xs font-medium" 
+                                        x-text="site.status">
+                                    </div>
+                                </div>
+                                <div class="text-sm text-gray-600 mb-2">
+                                    <a :href="site.url" target="_blank" class="text-blue-600 hover:text-blue-800 break-all" x-text="site.url"></a>
+                                </div>
+                                <div x-show="site.response_time" class="text-xs text-gray-500">
+                                    Timp răspuns: <span x-text="Math.round(site.response_time)"></span>ms
+                                </div>
+                                <div class="text-xs text-gray-500 mt-1">
+                                    Verificat: <span x-text="formatTime(site.checked_at)"></span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Deployment Tab -->
+                <div x-show="activeTab === 'deployment'" x-cloak>
+                    <h2 class="text-xl font-semibold mb-4">Deploy Proiecte</h2>
+                    
+                    <form @submit.prevent="deployProject()" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Repository</label>
+                                <select x-model="deployForm.repository" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Selectează repository</option>
+                                    <template x-for="(repo, name) in repositories" :key="name">
+                                        <option :value="repo.url" x-text="name"></option>
+                                    </template>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Platformă</label>
+                                <select x-model="deployForm.platform" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="vercel">Vercel</option>
+                                    <option value="render">Render</option>
+                                    <option value="github-pages">GitHub Pages</option>
+                                </select>
+                            </div>
+                            
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Comandă Build</label>
+                                <input 
+                                    x-model="deployForm.build_command" 
+                                    type="text" 
+                                    placeholder="npm run build"
+                                    class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        
+                        <button 
+                            type="submit" 
+                            :disabled="!deployForm.repository || isDeploying"
+                            :class="isDeploying ? 'bg-gray-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700'"
+                            class="w-full text-white py-2 px-4 rounded-md font-medium transition duration-200">
+                            <span x-show="!isDeploying">
+                                <i class="fas fa-rocket mr-2"></i>Deploy
+                            </span>
+                            <span x-show="isDeploying">
+                                <i class="fas fa-spinner fa-spin mr-2"></i>Se deploy-ează...
+                            </span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- History Tab -->
+                <div x-show="activeTab === 'history'" x-cloak>
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">Istoric Teste</h2>
+                        <button @click="refreshHistory()" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-200">
+                            <i class="fas fa-refresh mr-2"></i>Refresh
+                        </button>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Repository</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tip</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rezultate</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <template x-for="test in testHistory" :key="test.id">
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="getRepoName(test.repository)"></td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="test.test_type"></td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span 
+                                                :class="getStatusColor(test.status)"
+                                                class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full" 
+                                                x-text="test.status">
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                            <span class="text-green-600" x-text="test.passed"></span> / 
+                                            <span class="text-red-600" x-text="test.failed"></span> / 
+                                            <span class="text-gray-600" x-text="test.total"></span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" x-text="formatTime(test.created_at)"></td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function automationHub() {
+            return {
+                activeTab: 'testing',
+                stats: {
+                    total_tests: 0,
+                    success_rate: 0,
+                    repositories_monitored: 0,
+                    live_sites: 0
+                },
+                repositories: {},
+                liveSites: [],
+                testHistory: [],
+                currentTest: null,
+                isRunningTest: false,
+                isDeploying: false,
+                testForm: {
+                    repository: '',
+                    browser: 'chromium',
+                    test_type: 'playwright',
+                    headless: true
+                },
+                deployForm: {
+                    repository: '',
+                    platform: 'vercel',
+                    build_command: 'npm run build'
+                },
+
+                async init() {
+                    await this.loadStats();
+                    await this.loadRepositories();
+                    await this.refreshSites();
+                    await this.refreshHistory();
+                },
+
+                async loadStats() {
+                    try {
+                        const response = await fetch('/api/stats');
+                        this.stats = await response.json();
+                    } catch (error) {
+                        console.error('Error loading stats:', error);
+                    }
+                },
+
+                async loadRepositories() {
+                    try {
+                        const response = await fetch('/api/repositories');
+                        const data = await response.json();
+                        this.repositories = data.repositories;
+                    } catch (error) {
+                        console.error('Error loading repositories:', error);
+                    }
+                },
+
+                async runTest() {
+                    if (!this.testForm.repository) return;
+                    
+                    this.isRunningTest = true;
+                    
+                    try {
+                        const response = await fetch('/api/test/run', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                repository_url: this.testForm.repository,
+                                test_type: this.testForm.test_type,
+                                browser: this.testForm.browser,
+                                headless: this.testForm.headless
+                            })
+                        });
+                        
+                        const result = await response.json();
+                        this.currentTest = result;
+                        
+                        // Polling pentru status
+                        this.pollTestStatus(result.test_id);
+                        
+                    } catch (error) {
+                        console.error('Error running test:', error);
+                        this.isRunningTest = false;
+                    }
+                },
+
+                async pollTestStatus(testId) {
+                    const maxAttempts = 30; // 5 minute timeout
+                    let attempts = 0;
+                    
+                    const poll = async () => {
+                        try {
+                            const response = await fetch(`/api/test/status/${testId}`);
+                            const status = await response.json();
+                            
+                            this.currentTest = { ...this.currentTest, ...status };
+                            
+                            if (status.status === 'completed' || status.status === 'failed') {
+                                this.isRunningTest = false;
+                                await this.refreshHistory();
+                                await this.loadStats();
+                                return;
+                            }
+                            
+                            if (attempts < maxAttempts) {
+                                attempts++;
+                                setTimeout(poll, 10000); // Check every 10 seconds
+                            } else {
+                                this.isRunningTest = false;
+                            }
+                        } catch (error) {
+                            console.error('Error polling test status:', error);
+                            this.isRunningTest = false;
+                        }
+                    };
+                    
+                    setTimeout(poll, 5000); // First check after 5 seconds
+                },
+
+                async refreshTestStatus() {
+                    if (!this.currentTest?.test_id) return;
+                    
+                    try {
+                        const response = await fetch(`/api/test/status/${this.currentTest.test_id}`);
+                        const status = await response.json();
+                        this.currentTest = { ...this.currentTest, ...status };
+                    } catch (error) {
+                        console.error('Error refreshing test status:', error);
+                    }
+                },
+
+                async refreshSites() {
+                    try {
+                        const response = await fetch('/api/monitor/live-sites');
+                        const data = await response.json();
+                        this.liveSites = data.sites;
+                    } catch (error) {
+                        console.error('Error loading live sites:', error);
+                    }
+                },
+
+                async deployProject() {
+                    if (!this.deployForm.repository) return;
+                    
+                    this.isDeploying = true;
+                    
+                    try {
+                        const response = await fetch('/api/deploy', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                repository_url: this.deployForm.repository,
+                                platform: this.deployForm.platform,
+                                build_command: this.deployForm.build_command
+                            })
+                        });
+                        
+                        const result = await response.json();
+                        
+                        // Simulate deployment time
+                        setTimeout(() => {
+                            this.isDeploying = false;
+                            alert('Deployment inițiat! ID: ' + result.deploy_id);
+                        }, 2000);
+                        
+                    } catch (error) {
+                        console.error('Error deploying:', error);
+                        this.isDeploying = false;
+                    }
+                },
+
+                async refreshHistory() {
+                    try {
+                        const response = await fetch('/api/test/history');
+                        const data = await response.json();
+                        this.testHistory = data.tests;
+                    } catch (error) {
+                        console.error('Error loading test history:', error);
+                    }
+                },
+
+                getStatusColor(status) {
+                    switch(status) {
+                        case 'completed':
+                        case 'success':
+                        case 'online':
+                            return 'bg-green-100 text-green-800';
+                        case 'running':
+                        case 'started':
+                            return 'bg-blue-100 text-blue-800';
+                        case 'failed':
+                        case 'offline':
+                            return 'bg-red-100 text-red-800';
+                        case 'issues':
+                            return 'bg-yellow-100 text-yellow-800';
+                        default:
+                            return 'bg-gray-100 text-gray-800';
+                    }
+                },
+
+                getRepoName(url) {
+                    return url.split('/').pop() || url;
+                },
+
+                formatTime(timestamp) {
+                    return new Date(timestamp).toLocaleString('ro-RO');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
