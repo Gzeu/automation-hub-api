@@ -103,7 +103,7 @@ def init_db():
             build_log TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
-    '')
+    ''')
     
     # Tabela pentru repository-uri monitorizate
     cursor.execute('''
