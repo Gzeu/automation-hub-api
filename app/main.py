@@ -239,7 +239,7 @@ async def execute_playwright_tests(test_id: str, repo_url: str, test_type: str, 
             # Parse rezultatele
             try:
                 test_results = json.loads(result.stdout) if result.stdout else {}
-            except:
+            except Exception:
                 test_results = {"stats": {"expected": 0, "unexpected": 0}}
             
             stats = test_results.get("stats", {"expected": 0, "unexpected": 0})
@@ -437,7 +437,7 @@ async def monitor_live_sites():
                 response = requests.get(repo_info["live_url"], timeout=10)
                 status = "online" if response.status_code == 200 else "issues"
                 response_time = response.elapsed.total_seconds() * 1000
-            except:
+            except Exception:
                 status = "offline"
                 response_time = None
             
