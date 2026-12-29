@@ -17,5 +17,5 @@ jobs:
       - run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-      - run: python -m compileall .
+      - run: python -m compileall -q -x '(\.git|node_modules|\.venv)' .
       - run: pytest -q || echo "(fără teste configurate încă)"
